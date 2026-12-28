@@ -138,7 +138,7 @@ html{min-height:100%}body{min-height:100dvh}
 #bk,#bk0{display:none}
 @media(max-width:759px){
 html{scrollbar-width:none;overscroll-behavior-y:none}html::-webkit-scrollbar{display:none}
-main>section{animation:none}#g0>.col:first-child{display:contents}
+main>section{animation:none}#home #onb{margin:0!important;grid-column:1/-1}#g0>.col:first-child{display:contents}
 #bk0,#bk{display:block;position:fixed;top:0;left:0;right:0;height:100lvh;background:inherit}#bk0{z-index:-1;pointer-events:none}#bk{z-index:2;visibility:hidden}
 .beku #bk{visibility:visible;clip-path:inset(0 0 calc(100% - var(--bk)) 0);-webkit-mask:linear-gradient(#000 calc(var(--bk) - 9px),#0000 var(--bk));mask:linear-gradient(#000 calc(var(--bk) - 9px),#0000 var(--bk))}
 .bk3{position:sticky!important;z-index:3}
@@ -422,10 +422,12 @@ new ResizeObserver(()=>pil()).observe($('tabs'));
 const ISIAN={home:()=>gaya==='merah'?'#g0 .col>*':'#gy>*',job:()=>'#list>*',kal:()=>'#cal,#kal .key,#kal .dayh,#daylist>*',rek:()=>'#rek .hero,#rek .card',set:()=>'#kartu,#rows>button',hal:()=>'#h-st,#h-form>.card'};
 // HP: bekukan bagian atas tab (sesuai urutan) selama masih tersisa ruang untuk kartu di bawahnya
 for(const i of['bk0','bk']){const e=document.createElement('div');e.id=i;e.setAttribute('aria-hidden','true');document.body.append(e)}
-const BEKU={home:()=>gaya==='merah'?'#g0 .hero,#cash':'#gy>.pita,#gy>:is(.ch,.lh1)',job:()=>'#ph,#balik,#q,#chips',kal:()=>'#ph,#cal,#kal .key',rek:()=>'#ph,#rek .hero'};
+const BEKU={home:()=>gaya==='merah'?'#lan,#g0 .hero,#cash':'#lan,#gy>.pita,#gy>:is(.ch,.lh1)',job:()=>'#ph,#lan,#balik,#q,#chips',kal:()=>'#ph,#cal,#kal .key',rek:()=>'#ph,#rek .hero'};
 let bkH=0,bkT=innerHeight;const atasDok=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y};
-const beku=()=>{document.querySelectorAll('.bk3').forEach(e=>{e.classList.remove('bk3');e.style.top=''});bkH=0;const S=innerWidth<760&&loaded&&BEKU[tab];document.body.classList.toggle('beku',!!S);if(!S){document.documentElement.style.scrollPaddingTop='';return}
- bkT=innerHeight;const ada=tab!=='home'||jobs.length>0,E=[document.querySelector('header'),...(ada?document.querySelectorAll(S()):[])].filter(e=>e.offsetHeight).map(e=>({e,y:atasDok(e),h:e.offsetHeight}));
+// kartu Mulai dari sini: di HP pindah ke bawah bagian yang dibekukan, dan dikembalikan sebelum setiap gambar ulang
+const onbE=$('onb'),pulangOnb=()=>{if(onbE.nextElementSibling!==$('home'))$('home').before(onbE)},taruhOnb=()=>{const j=innerWidth<760&&tab==='home'&&!onbE.hidden&&(gaya==='merah'?$('cash'):$('gy').querySelector('.ch,.lh1'));if(j){if(onbE.previousElementSibling!==j)j.after(onbE)}else pulangOnb()};
+const beku=()=>{taruhOnb();document.querySelectorAll('.bk3').forEach(e=>{e.classList.remove('bk3');e.style.top=''});bkH=0;const S=innerWidth<760&&loaded&&BEKU[tab];document.body.classList.toggle('beku',!!S);if(!S){document.documentElement.style.scrollPaddingTop='';return}
+ bkT=innerHeight;const E=[document.querySelector('header'),...document.querySelectorAll(S())].filter(e=>e.offsetHeight).map(e=>({e,y:atasDok(e),h:e.offsetHeight}));
  for(const{e,y,h}of E){if(bkH&&bkT-(y+h)-96<120)break;e.classList.add('bk3');e.style.top=y+'px';bkH=y+h+9}
  document.body.style.setProperty('--bk',bkH+'px');document.documentElement.style.scrollPaddingTop=bkH+12+'px'};
 addEventListener('resize',()=>{if(innerWidth<760&&Math.abs(innerHeight-bkT)>130)susun()});
@@ -512,7 +514,7 @@ const pasang=()=>{rekOff=false;const on=pas(),rk=tab!=='home',wd=$(rk&&on?tab:'h
  document.querySelectorAll('.dk').forEach(d=>aturDek(d,Math.min(DK[d.dataset.dk]||0,d.querySelector('.dkp').children.length-1)));
  document.body.classList.remove('ukur')};
 let pasT=0;addEventListener('resize',()=>{clearTimeout(pasT);pasT=setTimeout(()=>{if(tab==='home'||tab==='rek'||(tab==='job'||tab==='kal')&&(innerWidth>=1000||document.body.classList.contains('pas')))draw()},120)});
-function draw(){const a=potret();lukis();pasang();gerak(a)}
+function draw(){pulangOnb();const a=potret();lukis();pasang();gerak(a)}
 // Shared element: kartu atau tombol + tumbuh jadi form
 let sumber=null;document.addEventListener('click',e=>{const b=e.target.closest('[data-e],#add,#dayadd,[data-new]');if(!b)return;const c=b.closest('article,.tr')||b,r=c.getBoundingClientRect();sumber={r,c:c.cloneNode(true),t:performance.now(),bg:getComputedStyle(c).borderRadius}},true);
 const muncul=d=>{if(d.pergi){d.pergi.cancel();d.pergi=null}if(d.open)return;d.showModal();const s=d.id==='dlg'&&sumber&&performance.now()-sumber.t<400?sumber:null;sumber=null;
@@ -617,7 +619,7 @@ let draf={},asal=null;const kunci=()=>'planner-isian-'+(LAPIS.akun?.uid||''),mua
 const taruh=()=>{try{localStorage.setItem(kunci(),JSON.stringify(draf))}catch{}};
 const catat=()=>{if(!asal)return false;const v=vals(),k=edit||'baru',beda=F.some(x=>v[x]!==(asal[x]??''));if(beda)draf[k]={b:asal,v};else delete draf[k];taruh();return beda};
 const lupa=k=>{delete draf[k];taruh()};
-const lanjut=()=>{$('lan').innerHTML=!loaded||tab!=='home'&&tab!=='job'?'':Object.entries(draf).filter(([k])=>k==='baru'||jobs.some(j=>j.id===k)).slice(0,3).map(([k,d])=>`<button data-r="${esc(k)}"><span>Belum disimpan: ${esc(d.v.name.trim()||'job tanpa nama')}</span><b>Lanjutkan</b></button>`).join('')};
+const lanjut=()=>{const hl0=$('lan').childElementCount;$('lan').innerHTML=!loaded||tab!=='home'&&tab!=='job'?'':Object.entries(draf).filter(([k])=>k==='baru'||jobs.some(j=>j.id===k)).slice(0,3).map(([k,d])=>`<button data-r="${esc(k)}"><span>Belum disimpan: ${esc(d.v.name.trim()||'job tanpa nama')}</span><b>Lanjutkan</b></button>`).join('');if($('lan').childElementCount!==hl0)queueMicrotask(()=>susun())};
 function bukaJob(j,vals){
  edit=j?.id||null;const v=vals||{...(j||{name:'',date:tab==='kal'||tab==='home'?day:today(),sow:'vt',pic:'',mg:'',fee:0,status:'draft',paid:false})};
  if(!vals){v.fee=v.fee?nf(v.fee):'';v.paid=v.paid?'1':v.pos||'pic';v.views=v.views?nf(v.views):'';v.wa=cari(v.pic,'pic')?.wa||v.wa||'';v.wm=cari(v.mg,'mg')?.wa||v.wm||''}
