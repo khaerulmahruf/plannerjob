@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function masuk() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Data pribadi: hanya pemilik akun.
+    match /users/{uid}/{kumpulan}/{id} {
+      allow read, write: if masuk() && request.auth.uid == uid
+        && kumpulan in ['jobs', 'contacts', 'settings', 'karya'];
+    }
+
+    // Halaman publik: siapa pun bisa membuka satu halaman lewat alamatnya,
+    // tapi tidak bisa mengambil daftar semua halaman.
+    function halamanSah(d, slug) {
+      return d.keys().hasOnly(['uid', 'nama', 'foto', 'tt', 'ig', 'judul', 'bio', 'mode', 'porto', 'gaya', 'wa', 'email', 'sow', 'item', 'stat', 'merek', 'paket', 'syarat'])
+        && d.uid == request.auth.uid
+        && slug.matches('^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$')
+        && !(slug in ['admin', 'app', 'login', 'daftar', 'masuk', 'bantuan', 'resmi', 'support', 'planner', 'planner-job'])
+        && d.nama is string && d.nama.size() > 0 && d.nama.size() <= 60
+        && d.judul is string && d.judul.size() <= 90
+        && d.bio is string && d.bio.size() <= 600
+        && d.item is list && d.item.size() <= 12
+        && d.stat is list && d.stat.size() <= 5
+        && d.merek is list && d.merek.size() <= 40
+        && d.paket is list && d.paket.size() <= 8
+        && d.syarat is string && d.syarat.size() <= 1500;
+    }
+    match /pages/{slug} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if masuk() && halamanSah(request.resource.data, slug);
+      allow update: if masuk() && resource.data.uid == request.auth.uid
+        && halamanSah(request.resource.data, slug);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}
