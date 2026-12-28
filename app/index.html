@@ -320,14 +320,14 @@ label{font-size:14px;font-weight:600}label input,label select,label textarea{dis
 #lg{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;justify-items:center;align-items:center;padding:20px;overflow:auto}
 #lg form{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;width:min(400px,100%);padding:0}#lg form>*{grid-column:auto}
 #lg .hero{padding:24px 22px}#lg .hero h1{margin-bottom:6px}#lg .main{min-height:52px}#lgm{color:var(--rt);font-weight:600;font-size:15px}#lgm:empty{display:none}
-#lg .pw{position:relative}#lg .pw input{padding-right:96px}#lg .pw button{position:absolute;right:2px;bottom:2px}#lg input:disabled{opacity:.7}
+#l-goo{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;background:#fff;color:#2b0f19;border:1px solid var(--line)}#l-goo[hidden]{display:none}.atau{display:flex;align-items:center;gap:12px;font-size:14px}.atau::before,.atau::after{content:"";flex:1;height:1px;background:var(--line)}#lg .pw{position:relative}#lg .pw input{padding-right:96px}#lg .pw button{position:absolute;right:2px;bottom:2px}#lg input:disabled{opacity:.7}
 </style>
 <div id="lg"><form id="lf" novalidate><div class="hero"><h1>Planner job</h1><p class="hand" id="lh">Catat job, pantau tenggat, tagih tepat waktu.</p></div>
-<div id="l-isi" style="display:grid;gap:13px"><div class="seg" id="l-seg"><button type="button" data-v="masuk" aria-pressed="true">Masuk</button><button type="button" data-v="daftar" aria-pressed="false">Daftar</button></div>
+<div id="l-isi" style="display:grid;gap:13px"><button type="button" id="l-goo"><svg viewBox="0 0 24 24" width="20" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-2 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.6l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.1A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.300 9.100 5.400 12 5.400z"/></svg>Lanjut dengan Google</button><p class="dim atau" id="l-atau">atau pakai email</p><div class="seg" id="l-seg"><button type="button" data-v="masuk" aria-pressed="true">Masuk</button><button type="button" data-v="daftar" aria-pressed="false">Daftar</button></div>
 <label id="l-nb" hidden>Nama<input id="l-name" maxlength="60" autocomplete="name"></label>
 <label>Email<input id="l-user" type="email" autocomplete="username" autocapitalize="none"></label>
 <div class="pw"><label>Password<input id="l-pass" type="password" autocomplete="current-password"></label><button type="button" id="l-eye">Lihat</button></div>
-<button class="main" id="l-go">Masuk</button><button type="button" class="line" id="l-goo">Lanjut dengan Google</button><button type="button" id="l-lupa">Lupa password</button>
+<button class="main" id="l-go">Masuk</button><button type="button" id="l-lupa">Lupa password</button>
 <p class="dim" id="l-priv" style="font-size:14px" hidden>Job dan fee kamu hanya tampil di akunmu. Pengelola website secara teknis bisa mengakses database.</p></div>
 <div id="l-ver" hidden style="display:grid;gap:13px"><h2>Cek emailmu</h2><p>Link verifikasi dikirim ke <b id="l-em"></b>. Buka link itu, lalu kembali ke sini. Cek juga folder spam.</p><button type="button" class="main" id="l-cek">Sudah saya verifikasi</button><button type="button" class="line" id="l-ulang">Kirim ulang</button><button type="button" id="l-ganti">Pakai akun lain</button></div>
 <p id="lgm" role="alert"></p></form></div>
@@ -344,7 +344,7 @@ LAPIS={akun:null,use:async n=>n==='db'?masuk:{save:async({filename,data})=>{cons
 const ERR={'auth/too-many-requests':'Terlalu banyak percobaan. Tunggu beberapa menit.','auth/network-request-failed':'Tidak ada koneksi internet.','auth/email-already-in-use':'Email ini sudah terdaftar. Coba Masuk.','auth/invalid-email':'Format email belum benar.','auth/weak-password':'Password minimal 8 karakter.','auth/popup-closed-by-user':'Jendela Google ditutup sebelum selesai.','auth/popup-blocked':'Jendela Google diblokir browser. Izinkan pop-up, lalu coba lagi.','auth/requires-recent-login':'Keluar dulu, masuk lagi, lalu ulangi.','auth/user-mismatch':'Pilih akun Google yang sama.'};
 const teks=x=>ERR[x.code]||(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(x.code)?'Email atau password salah.':'Belum berhasil ('+(x.code||'tidak diketahui')+').');
 $('l-eye').onclick=()=>{const p=$('l-pass'),l=p.type==='password';p.type=l?'text':'password';$('l-eye').textContent=l?'Sembunyi':'Lihat'};
-$('l-seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;const d=mode==='daftar';for(const x of $('l-seg').children)x.setAttribute('aria-pressed',x===b);$('l-nb').hidden=$('l-priv').hidden=!d;$('l-lupa').hidden=d;$('l-go').textContent=d?'Buat akun':'Masuk';$('l-pass').autocomplete=d?'new-password':'current-password';m('')};
+$('l-seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;const d=mode==='daftar';for(const x of $('l-seg').children)x.setAttribute('aria-pressed',x===b);$('l-priv').hidden=!d;$('l-lupa').hidden=d;$('l-go').textContent=d?'Buat akun':'Masuk';$('l-pass').autocomplete=d?'new-password':'current-password';m('')};
 if(!window.firebase)m('Tidak bisa memuat Firebase. Periksa koneksi internet, lalu muat ulang.');
 else if(/ISI_/.test(JSON.stringify(FIREBASE_CONFIG)))m('config.js belum diisi. Ikuti PANDUAN.md.');
 else{
@@ -366,8 +366,8 @@ else{
  auth.onAuthStateChanged(cek);if(location.hash==='#daftar')$('l-seg').children[1].click();
  const jalan=async(b,f)=>{b.disabled=true;m('');try{await f()}catch(x){m(teks(x))}b.disabled=false};
  $('lf').addEventListener('submit',e=>{e.preventDefault();const em=$('l-user').value.trim(),pw=$('l-pass').value,nm=$('l-name').value.trim();if(!em||!pw)return m('Isi email dan password dulu.');
-  if(mode==='daftar'){if(!nm)return m('Isi nama dulu.');if(pw.length<8)return m('Password minimal 8 karakter.')}
-  jalan($('l-go'),async()=>{if(mode==='masuk')return auth.signInWithEmailAndPassword(em,pw);const c=await auth.createUserWithEmailAndPassword(em,pw);await c.user.updateProfile({displayName:nm});await c.user.sendEmailVerification()})});
+  if(mode==='daftar'){if(pw.length<8)return m('Password minimal 8 karakter.')}
+  jalan($('l-go'),async()=>{if(mode==='masuk')return auth.signInWithEmailAndPassword(em,pw);const c=await auth.createUserWithEmailAndPassword(em,pw);if(nm)await c.user.updateProfile({displayName:nm});await c.user.sendEmailVerification()})});
  $('l-goo').onclick=()=>jalan($('l-goo'),()=>auth.signInWithPopup(G()));
  $('l-lupa').onclick=()=>{const em=$('l-user').value.trim();if(!em)return m('Isi email dulu, lalu tekan Lupa password.');jalan($('l-lupa'),async()=>{try{await auth.sendPasswordResetEmail(em)}catch(x){if(x.code!=='auth/user-not-found')throw x}m('Kalau email ini terdaftar, link ganti password sudah dikirim.')})};
  $('l-cek').onclick=()=>jalan($('l-cek'),async()=>{await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return m('Belum terverifikasi. Buka link di emailmu dulu.');await auth.currentUser.getIdToken(true);cek(auth.currentUser)});
@@ -618,7 +618,7 @@ const taruh=()=>{try{localStorage.setItem(kunci(),JSON.stringify(draf))}catch{}}
 const catat=()=>{if(!asal)return false;const v=vals(),k=edit||'baru',beda=F.some(x=>v[x]!==(asal[x]??''));if(beda)draf[k]={b:asal,v};else delete draf[k];taruh();return beda};
 const lupa=k=>{delete draf[k];taruh()};
 const lanjut=()=>{$('lan').innerHTML=!loaded||tab!=='home'&&tab!=='job'?'':Object.entries(draf).filter(([k])=>k==='baru'||jobs.some(j=>j.id===k)).slice(0,3).map(([k,d])=>`<button data-r="${esc(k)}"><span>Belum disimpan: ${esc(d.v.name.trim()||'job tanpa nama')}</span><b>Lanjutkan</b></button>`).join('')};
-function open(j,vals){
+function bukaJob(j,vals){
  edit=j?.id||null;const v=vals||{...(j||{name:'',date:tab==='kal'||tab==='home'?day:today(),sow:'vt',pic:'',mg:'',fee:0,status:'draft',paid:false})};
  if(!vals){v.fee=v.fee?nf(v.fee):'';v.paid=v.paid?'1':v.pos||'pic';v.views=v.views?nf(v.views):'';v.wa=cari(v.pic,'pic')?.wa||v.wa||'';v.wm=cari(v.mg,'mg')?.wa||v.wm||''}
  const lama=draf[edit||'baru'];asal=vals?lama?.b||{}:Object.fromEntries(F.map(k=>[k,String(v[k]??'')]));
@@ -640,7 +640,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();const v=vals(),bad
 $('x').onclick=()=>keluar($('dlg'));
 for(const t of['input','change'])$('f').addEventListener(t,catat);
 $('dlg').addEventListener('close',()=>{tutup();const k=edit;if(catat())say('Isian disimpan, belum masuk daftar.',()=>lagi(k||'baru'),'Lanjutkan');asal=null;lanjut()});
-const lagi=k=>open(k==='baru'?null:jobs.find(j=>j.id===k));
+const lagi=k=>bukaJob(k==='baru'?null:jobs.find(j=>j.id===k));
 $('buang').onclick=()=>{const k=edit||'baru';lupa(k);lagi(k)};
 $('lan').onclick=e=>{const b=e.target.closest('button');if(b)lagi(b.dataset.r)};
 for(const d of document.querySelectorAll('dialog')){const z=d.querySelector('.hz');let y=null,dy=0,t0=0;
@@ -649,7 +649,7 @@ for(const d of document.querySelectorAll('dialog')){const z=d.querySelector('.hz
  const up=e=>{if(y===null)return;y=null;const go=e.type==='pointerup'&&(dy>110||dy>30&&dy/(e.timeStamp-t0)>.5);d.style.transition=go?'transform .15s ease-in':'transform .45s var(--pegas)';d.style.transform=go?'translateY(100%)':'';setTimeout(()=>{if(go)d.close();d.style.transform=d.style.transition=''},go?150:450)};
  z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up)}
 $('del').onclick=async()=>{const j=jobs.find(j=>j.id===edit);lupa(edit);asal=null;keluar($('dlg'));if(!j)return;if(await write(j.id,r=>r.delete()))say('Job dihapus.',()=>write(j.id,r=>r.set(body(j))))};
-$('dup').onclick=()=>{lupa(edit);const v={...vals(),status:'draft',paid:'pic',date:today(),draft:'',ins:'',pay:'',views:'',link:''};open(null,v);catat();$('dlg').scrollTop=0};
+$('dup').onclick=()=>{lupa(edit);const v={...vals(),status:'draft',paid:'pic',date:today(),draft:'',ins:'',pay:'',views:'',link:''};bukaJob(null,v);catat();$('dlg').scrollTop=0};
 const setOpen=v=>{for(const k of['target','dd','ins','top'])$('s-'+k).value=v?v[k]:k==='target'?(cfg.target?nf(cfg.target):''):cfg[k];muncul($('sd'))},setVals=()=>Object.fromEntries(['target','dd','ins','top'].map(k=>[k,$('s-'+k).value]));
 $('sx').onclick=()=>keluar($('sd'));
 $('sf').addEventListener('submit',async e=>{e.preventDefault();const v=setVals(),n=(k,d)=>/^\d{1,3}$/.test(v[k].trim())?+v[k]:d,c={target:dig(v.target),dd:n('dd',cfg.dd),ins:n('ins',cfg.ins),top:n('top',cfg.top)};if(await write('main',r=>r.set(c),'settings')){cfg=c;keluar($('sd'));draw();say('Pengaturan tersimpan.')}});
@@ -658,7 +658,7 @@ const hop=async j=>{const o=j.pos,n=o==='mg'?'pic':'mg';if(await write(j.id,r=>r
 const next=async j=>{const a=todo(j);if(!a?.n)return;
  if(await write(j.id,r=>r.update({status:a.n})))say(a.b+'. Lanjut: '+ST[a.n]+'.',()=>write(j.id,r=>r.update({status:j.status})))};
 $('undo').onclick=()=>{toastPergi();undoFn?.()};
-$('add').onclick=$('dayadd').onclick=()=>open();
+$('add').onclick=$('dayadd').onclick=()=>bukaJob();
 $('q').oninput=draw;
 const step=n=>{cur=tab==='rek'?new Date(cur.getFullYear()+n,cur.getMonth(),1):new Date(cur.getFullYear(),cur.getMonth()+n,1);draw()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('all').onclick=()=>{if(tab==='job'&&sar){sar=null;all=true}else all=!all;draw()};
@@ -673,10 +673,10 @@ const jalankan=b=>{const D=b.dataset,g=i=>jobs.find(j=>j.id===i);
  else if(D.k){day=D.k;const d=dt(day);cur=new Date(d.getFullYear(),d.getMonth(),1);tab='kal';all=false;draw();scrollTo(0,0)}
  else if(D.g){const d=dt(day);cur=new Date(d.getFullYear(),d.getMonth(),1);tab='job';all=false;flt=D.g;$('q').value='';draw();scrollTo(0,0)}else if(D.f){flt=D.f;draw()}else if(D.d){day=D.d;draw()}
  else if(D.m){const[y,m]=D.m.split('-');cur=new Date(y,m-1,1);all=false;tab='job';flt='semua';draw();scrollTo(0,0)}
- else if(D.e){const j=g(D.e);if(j)open(j)}else if(D.p){const j=g(D.p);if(j)pay(j)}else if(D.h){const j=g(D.h);if(j)hop(j)}else if(D.n){const j=g(D.n);if(j)next(j)}
+ else if(D.e){const j=g(D.e);if(j)bukaJob(j)}else if(D.p){const j=g(D.p);if(j)pay(j)}else if(D.h){const j=g(D.h);if(j)hop(j)}else if(D.n){const j=g(D.n);if(j)next(j)}
  else if(D.wc){const j=g(D.wc);if(j)bukaChat(j)}
  else if(D.q){tab='job';all=true;flt=D.q;$('q').value='';draw();scrollTo(0,0)}else if('more'in D){more=!more;draw()}else if('set'in D)setOpen()
- else if('new'in D)open();};
+ else if('new'in D)bukaJob();};
 document.addEventListener('change',e=>{const i=e.target.dataset.s;if(i){const status=e.target.value;write(i,r=>r.update({status}))}});
 const unduh=async(s,nm)=>{const c=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
  const rows=[['Tanggal','Nama job','Brand','SOW','PIC','MG','Views','Final fee','Status','Pembayaran','Posisi uang','Jatuh tempo','Tanggal TF','Link','Catatan'],...s.map(j=>[j.date,j.name,j.brand,SOW[j.sow],j.pic,j.mg,j.views||'',j.fee,ST[j.status],j.paid?'Done TF':'Nunggu TF',j.paid?'Sudah diterima':j.pos==='mg'?'Sudah di MG':'Belum di MG',payD(j),j.paidAt,j.link,j.note]),['','TOTAL','','','','','',sum(s),'','','','','','','']];
@@ -823,7 +823,7 @@ $('gb').addEventListener('click',e=>{if(sek!=='chat')return;const j=chatJ,k=keMG
  if(e.target.closest('#w-go')){const w=$('w-wa').value.trim(),n=(k?j.mg:j.pic).trim(),r=k?'mg':'pic',c=n&&cari(n,r);if(w&&rapiWa(w).length<9){e.preventDefault();return gagal('Nomor WhatsApp belum lengkap.')}
   if(n&&w&&w!==chatWa(j)){if(c)write(c.id,x=>x.update({wa:w}),'contacts');else write(newId(),x=>x.set({name:n,role:r,wa:w}),'contacts')}keluar($('gd'))}});
 const isiSek=()=>{$('gb').innerHTML=ISI[sek]();$('gerr').hidden=true};
-const bukaSek=k=>{if(k==='target')return setOpen();if(k==='job')return open();if(k==='halaman'){tab='hal';draw();return scrollTo(0,0)}if(k==='tutup'){onb=true;drawOnb();return write('panduan',r=>r.set({selesai:true}),'settings')}
+const bukaSek=k=>{if(k==='target')return setOpen();if(k==='job')return bukaJob();if(k==='halaman'){tab='hal';draw();return scrollTo(0,0)}if(k==='tutup'){onb=true;drawOnb();return write('panduan',r=>r.set({selesai:true}),'settings')}
  sek=k;kEdit='';pulih=null;$('gt').textContent=BAG().find(x=>x[0]===k)?.[1]||'Karya';isiSek();muncul($('gd'));$('gd').scrollTop=0};
 const gagal=t=>{$('gerr').textContent=t;$('gerr').hidden=false;$('gerr').scrollIntoView({block:'nearest'})};
 $('gear').onclick=()=>{tab='set';draw();scrollTo(0,0)};$('gx').onclick=()=>keluar($('gd'));
@@ -982,7 +982,7 @@ $('gb').addEventListener('change',async e=>{if(e.target.id!=='lg-f'||!e.target.f
 const note=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 async function start(h){
  if(h?.tab){tab=h.tab;all=!!h.all;flt=h.flt||'semua';if(h.cur){const[y,m]=h.cur.split('-');cur=new Date(y,m-1,1)}}
- draw();if(h?.form)open(h.edit?{id:h.edit}:null,h.form);if(h?.set)setOpen(h.set);
+ draw();if(h?.form)bukaJob(h.edit?{id:h.edit}:null,h.form);if(h?.set)setOpen(h.set);
  let slow;const mulai=()=>slow=setTimeout(()=>note('Data belum bisa dijangkau. Halaman masih mencoba menyambung.'),10000);
  LAPIS.use('downloads').then(d=>{dl=d;draw()},()=>{});
  try{db=await LAPIS.use('db')}catch{}mulai();
